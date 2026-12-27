@@ -36,17 +36,21 @@ test.describe('Cart', () => {
 
     test('remove products from cart updates the cart badge count', async ({ page }) => {
         const inventoryPage = new InventoryPage(page);
-        await inventoryPage.addToCart('Sauce Labs Backpack');
+        await cartPage.continueShoppingButton.click(); // back to inventory page
+
         await inventoryPage.addToCart('Sauce Labs Bike Light');
         await inventoryPage.addToCart('Sauce Labs Bolt T-Shirt');
 
-        await expect(inventoryPage.cartBadge).toHaveText('4'); //since we already added one product in the beforeEach hook
+        await expect(inventoryPage.cartBadge).toHaveText('3'); //since we already added one product in the beforeEach hook
+
+        // go back to cart page
+        await cartPage.open();
 
         await cartPage.removeItem('Sauce Labs Backpack');
-        await expect(inventoryPage.cartBadge).toHaveText('3');
+        await expect(inventoryPage.cartBadge).toHaveText('2');
 
         await cartPage.removeItem('Sauce Labs Bike Light');
-        await expect(inventoryPage.cartBadge).toHaveText('2');
+        await expect(inventoryPage.cartBadge).toHaveText('1');
     });
 
     test('removing last product from cart removes the cart badge', async ({ page }) => {

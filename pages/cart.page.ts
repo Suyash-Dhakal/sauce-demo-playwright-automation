@@ -20,7 +20,8 @@ export class CartPage {
     }
 
     async removeItem(itemName: string) {
-        await this.itemNames
+        await this.page
+            .getByTestId("inventory-item")
             .filter({ hasText: itemName })
             .getByRole('button', { name: 'Remove' })
             .click();
