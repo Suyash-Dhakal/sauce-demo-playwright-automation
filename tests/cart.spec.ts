@@ -1,40 +1,37 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../pages/login.page.js';
+import { test, expect } from '../fixtures/test.js';
 import { InventoryPage } from '../pages/inventory.page.js';
 import { CartPage } from '../pages/cart.page.js';
-import { users } from '../utils/users.js';
 
 test.describe('Cart', () => {
     const product = 'Sauce Labs Backpack';
-    let cartPage: CartPage;
 
-    test.beforeEach(async ({ page }) => {
-        const loginPage = new LoginPage(page);
-        const inventoryPage = new InventoryPage(page);
-        cartPage = new CartPage(page);
+    // test.beforeEach(async ({ page }) => {
+    //     const loginPage = new LoginPage(page);
+    //     const inventoryPage = new InventoryPage(page);
+    //     cartPage = new CartPage(page);
 
-        await loginPage.goto();
-        await loginPage.login(users.standard.username, users.standard.password);
-        await inventoryPage.addToCart(product);
-        await cartPage.open();
-    });
+    //     await loginPage.goto();
+    //     await loginPage.login(users.standard.username, users.standard.password);
+    //     await inventoryPage.addToCart(product);
+    //     await cartPage.open();
+    // });
 
-    test('added product appears in the cart', async ({ page }) => {
+    test('added product appears in the cart', async ({ cartPage, page }) => {
         await expect(cartPage.itemNames).toHaveText([product]);
     });
 
-    test('removing a product empties the cart', async ({ page }) => {
+    test('removing a product empties the cart', async ({ cartPage, page }) => {
         await cartPage.removeItem(product);
 
         await expect(cartPage.itemNames).toHaveCount(0);
     });
 
-    test('checkout button & continue shopping button should be visible', async ({ page }) => {
+    test('checkout button & continue shopping button should be visible', async ({ cartPage, page }) => {
         await expect(cartPage.checkoutButton).toBeVisible();
         await expect(cartPage.continueShoppingButton).toBeVisible();
     });
 
-    test('remove products from cart updates the cart badge count', async ({ page }) => {
+    test('remove products from cart updates the cart badge count', async ({ cartPage, page }) => {
         const inventoryPage = new InventoryPage(page);
         await cartPage.continueShoppingButton.click(); // back to inventory page
 
@@ -53,7 +50,7 @@ test.describe('Cart', () => {
         await expect(inventoryPage.cartBadge).toHaveText('1');
     });
 
-    test('removing last product from cart removes the cart badge', async ({ page }) => {
+    test('removing last product from cart removes the cart badge', async ({ cartPage, page }) => {
         await cartPage.removeItem(product);
         await expect(cartPage.itemNames).toHaveCount(0);
         await expect(cartPage.cartBadge).toBeHidden(); 
